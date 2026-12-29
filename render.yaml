@@ -7,6 +7,20 @@ services:
     runtime: node
     buildCommand: ""
     startCommand: node server.js
+    # 以下变量在 Render 面板 Environment 里手动填（sync: false = 不写入仓库）。
+    # 正式版：填支付宝/微信商户配置（见 MERCHANT_SETUP.md）。
+    # 兜底版：填 MANUAL_ALIPAY_QR / MANUAL_WECHAT_QR（收款码图片 URL）+ ADMIN_TOKEN。
     envVars:
-      - key: SITE_URL
-        sync: false
+      - { key: SITE_URL, sync: false }
+      - { key: ALIPAY_APP_ID, sync: false }
+      - { key: ALIPAY_PRIVATE_KEY, sync: false }
+      - { key: ALIPAY_PUBLIC_KEY, sync: false }
+      - { key: WECHAT_MCH_ID, sync: false }
+      - { key: WECHAT_APP_ID, sync: false }
+      - { key: WECHAT_API_V3_KEY, sync: false }
+      - { key: WECHAT_PRIVATE_KEY, sync: false }
+      - { key: WECHAT_MCH_SERIAL, sync: false }
+      - { key: WECHAT_PLATFORM_CERT, sync: false }
+      - { key: MANUAL_ALIPAY_QR, sync: false }
+      - { key: MANUAL_WECHAT_QR, sync: false }
+      - { key: ADMIN_TOKEN, sync: false }
