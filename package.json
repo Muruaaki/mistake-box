@@ -10,6 +10,7 @@
     "smoke": "node scripts/smoke.mjs",
     "e2e": "node scripts/notify-e2e.mjs",
     "manual-e2e": "node scripts/manual-e2e.mjs",
-    "check-config": "node scripts/check-config.mjs"
+    "check-config": "node scripts/check-config.mjs",
+    "setup-manual": "node scripts/setup-manual.mjs"
   }
 }

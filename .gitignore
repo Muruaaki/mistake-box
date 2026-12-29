@@ -3,3 +3,5 @@
 node_modules/
 data/
 mistake-box-release.zip
+qr/
+qr-source/ # 个人收款码属敏感信息，不进仓库

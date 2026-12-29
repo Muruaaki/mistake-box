@@ -24,7 +24,7 @@ npm run dev
 
 ## 2.5 商户号没批下来，先用个人收款码收钱（人工确认）
 
-1. 把支付宝/微信个人收款码图片放到服务器（如 `/qr/alipay.png`），在 `.env.local` 填 `MANUAL_ALIPAY_QR` / `MANUAL_WECHAT_QR` 与 `ADMIN_TOKEN`（自己设一个长口令）。
+1. 把支付宝/微信个人收款码图片（命名 `alipay.png` / `wechat.png`）放进 `qr-source/`，运行 `npm run setup-manual`：自动生成 `qr/` 与 `.env.local` 并随机生成管理员口令（只显示一次，记好）。收款码已加入 `.gitignore`，不会进仓库。
 2. 买家扫码付款后点“我已付款”，订单进入 `PENDING`；你核对到账后执行：
    `curl -X POST http://127.0.0.1:3000/api/admin/confirm -H "x-admin-token: 你的口令" -H "Content-Type: application/json" -d '{"out_trade_no":"订单号"}'`，前端 3 秒内自动发码。
 3. 商户号批下来、填好自动通道配置后，人工通道自动让位，不用改代码。本地验证：`npm run manual-e2e`。

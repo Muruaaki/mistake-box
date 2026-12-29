@@ -19,7 +19,7 @@ try {
   }
 } catch { /* 无 .env.local 时支付接口返回 501，页面会明确提示 */ }
 
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8' };
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
 const missing = (names) => names.filter((n) => !process.env[n]);
 const configured = (pairs) => pairs.every(([name, pathName]) => Boolean(process.env[name] || (pathName && process.env[pathName])));
