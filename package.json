@@ -8,6 +8,7 @@
     "start": "node server.js",
     "test": "node --test test/",
     "smoke": "node scripts/smoke.mjs",
-    "e2e": "node scripts/notify-e2e.mjs"
+    "e2e": "node scripts/notify-e2e.mjs",
+    "check-config": "node scripts/check-config.mjs"
   }
 }

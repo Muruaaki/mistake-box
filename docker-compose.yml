@@ -1,0 +1,9 @@
+services:
+  mistake-box:
+    build: .
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data # 订单与激活码持久化

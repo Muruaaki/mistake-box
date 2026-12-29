@@ -22,6 +22,11 @@ try {
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.md': 'text/markdown; charset=utf-8' };
 const send = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(obj)); };
 const missing = (names) => names.filter((n) => !process.env[n]);
+const configured = (pairs) => pairs.every(([name, pathName]) => Boolean(process.env[name] || (pathName && process.env[pathName])));
+const paymentStatus = () => ({
+  alipay: configured([['ALIPAY_APP_ID'], ['ALIPAY_PRIVATE_KEY', 'ALIPAY_PRIVATE_KEY_PATH'], ['ALIPAY_PUBLIC_KEY', 'ALIPAY_PUBLIC_KEY_PATH']]),
+  wechat: configured([['WECHAT_MCH_ID'], ['WECHAT_APP_ID'], ['WECHAT_API_V3_KEY'], ['WECHAT_PRIVATE_KEY', 'WECHAT_PRIVATE_KEY_PATH'], ['WECHAT_MCH_SERIAL']]),
+});
 const readKey = (envName, pathEnvName) => process.env[envName] || (process.env[pathEnvName] && fs.readFileSync(process.env[pathEnvName], 'utf8'));
 const randomCode = () => {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -116,6 +121,7 @@ async function handleWechatNotify(req, res, raw) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   try {
+    if (url.pathname === '/api/health' && req.method === 'GET') return send(res, 200, { ok: true, ...paymentStatus(), time: new Date().toISOString() });
     if (url.pathname === '/api/create-order' && req.method === 'POST') {
       const chunks = []; for await (const c of req) chunks.push(c);
       const { method } = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');

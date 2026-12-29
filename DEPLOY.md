@@ -15,7 +15,10 @@ npm run dev
 
 ## 2. 部署到境内服务器（推荐：阿里云 ECS）
 1. 买一台 ECS（最低配即可），装 Node 20+（或用 Docker：`docker build -t mistake-box . && docker run -p 3000:3000 --env-file .env.local mistake-box`）。
-2. 把项目传上去：`npm run dev`（生产可用 `pm2 start server.js --name mistake-box` 常驻）。
+2. 把项目传上去，先自检配置：`npm run check-config`（不打印密钥，只报缺失/格式问题），通过后启动：
+   - Docker 一键：`docker compose up -d --build`（订单数据持久化在 `./data`）
+   - 或 Node 常驻：`pm2 start server.js --name mistake-box`
+   - 上线后确认：访问 `https://你的域名/api/health`，应返回 `{"ok":true,"alipay":true,"wechat":true,...}`。
 3. 买域名并备案（大陆服务器 + HTTPS 必须备案），用 Nginx/Caddy 反向代理到 3000，开启 HTTPS（Caddy 可自动申请证书）。
 4. 在 `.env.local` 里把 `SITE_URL` 改成 `https://你的域名`，重启服务。
 
