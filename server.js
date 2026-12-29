@@ -52,10 +52,18 @@ const markPaid = (outTradeNo) => {
   return o;
 };
 
+// 商户号未批下来时的兜底：个人收款码 + 人工确认。钱先到个人账户，管理员核对到账后才发码。
+const manualOrder = (channel, qrEnv) => {
+  const qr = process.env[qrEnv];
+  if (!qr) return null;
+  const order = createOrder(`manual-${channel}`);
+  return { status: 200, body: { method: 'manual', channel, out_trade_no: order.outTradeNo, qr_url: qr, manual: true } };
+};
+
 // ---------- 支付宝：alipay.trade.page.pay（RSA2 签名，返回自动提交表单） ----------
 async function createAlipayOrder() {
   const miss = missing(['ALIPAY_APP_ID', 'ALIPAY_PRIVATE_KEY', 'ALIPAY_PUBLIC_KEY']);
-  if (miss.length) return { status: 501, body: { error: 'payment_not_configured', channel: 'alipay', missing: miss, message: `支付宝未配置：缺少 ${miss.join('、')}。见 .env.example 与 DEPLOY.md。` } };
+  if (miss.length) { const m = manualOrder('alipay', 'MANUAL_ALIPAY_QR'); if (m) return m; return { status: 501, body: { error: 'payment_not_configured', channel: 'alipay', missing: miss, message: `支付宝未配置：缺少 ${miss.join('、')}。见 .env.example 与 DEPLOY.md。` } }; }
   const order = createOrder('alipay');
   const params = {
     app_id: process.env.ALIPAY_APP_ID, method: 'alipay.trade.page.pay', format: 'JSON',
@@ -73,7 +81,7 @@ async function createAlipayOrder() {
 // ---------- 微信支付：Native 扫码下单（v3，RSA-SHA256） ----------
 async function createWechatOrder() {
   const miss = missing(['WECHAT_MCH_ID', 'WECHAT_APP_ID', 'WECHAT_API_V3_KEY', 'WECHAT_PRIVATE_KEY', 'WECHAT_MCH_SERIAL']);
-  if (miss.length) return { status: 501, body: { error: 'payment_not_configured', channel: 'wechat', missing: miss, message: `微信支付未配置：缺少 ${miss.join('、')}。见 .env.example 与 DEPLOY.md。` } };
+  if (miss.length) { const m = manualOrder('wechat', 'MANUAL_WECHAT_QR'); if (m) return m; return { status: 501, body: { error: 'payment_not_configured', channel: 'wechat', missing: miss, message: `微信支付未配置：缺少 ${miss.join('、')}。见 .env.example 与 DEPLOY.md。` } }; }
   const order = createOrder('wechat');
   const body = JSON.stringify({
     mchid: process.env.WECHAT_MCH_ID, appid: process.env.WECHAT_APP_ID,
@@ -133,6 +141,23 @@ http.createServer(async (req, res) => {
       const o = loadOrders()[url.searchParams.get('out_trade_no') || ''];
       if (!o) return send(res, 404, { error: 'order_not_found' });
       return send(res, 200, o.status === 'PAID' ? { status: 'PAID', license_code: o.licenseCode } : { status: o.status });
+    }
+    if (url.pathname === '/api/order-confirm-request' && req.method === 'POST') {
+      const chunks = []; for await (const c of req) chunks.push(c);
+      const { out_trade_no } = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const orders = loadOrders(); const o = orders[out_trade_no];
+      if (!o) return send(res, 404, { error: 'order_not_found' });
+      if (!String(o.method).startsWith('manual-')) return send(res, 400, { error: 'not_manual_order', message: '自动通道订单无需人工确认。' });
+      o.status = 'PENDING'; saveOrders(orders);
+      return send(res, 200, { status: 'PENDING', message: '已标记为等待人工确认，卖家核对到账后发码。' });
+    }
+    if (url.pathname === '/api/admin/confirm' && req.method === 'POST') {
+      if (!process.env.ADMIN_TOKEN) return send(res, 501, { error: 'admin_not_configured', message: '未设置 ADMIN_TOKEN。' });
+      if (req.headers['x-admin-token'] !== process.env.ADMIN_TOKEN) return send(res, 403, { error: 'forbidden' });
+      const chunks = []; for await (const c of req) chunks.push(c);
+      const { out_trade_no } = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const o = markPaid(out_trade_no);
+      return o ? send(res, 200, { status: 'PAID', license_code: o.licenseCode }) : send(res, 404, { error: 'order_not_found' });
     }
     if (url.pathname === '/api/notify/alipay' && req.method === 'POST') {
       const chunks = []; for await (const c of req) chunks.push(c);

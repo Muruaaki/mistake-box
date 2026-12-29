@@ -22,6 +22,13 @@ npm run dev
 3. 买域名并备案（大陆服务器 + HTTPS 必须备案），用 Nginx/Caddy 反向代理到 3000，开启 HTTPS（Caddy 可自动申请证书）。
 4. 在 `.env.local` 里把 `SITE_URL` 改成 `https://你的域名`，重启服务。
 
+## 2.5 商户号没批下来，先用个人收款码收钱（人工确认）
+
+1. 把支付宝/微信个人收款码图片放到服务器（如 `/qr/alipay.png`），在 `.env.local` 填 `MANUAL_ALIPAY_QR` / `MANUAL_WECHAT_QR` 与 `ADMIN_TOKEN`（自己设一个长口令）。
+2. 买家扫码付款后点“我已付款”，订单进入 `PENDING`；你核对到账后执行：
+   `curl -X POST http://127.0.0.1:3000/api/admin/confirm -H "x-admin-token: 你的口令" -H "Content-Type: application/json" -d '{"out_trade_no":"订单号"}'`，前端 3 秒内自动发码。
+3. 商户号批下来、填好自动通道配置后，人工通道自动让位，不用改代码。本地验证：`npm run manual-e2e`。
+
 ## 3. 开通支付宝
 1. [支付宝开放平台](https://open.alipay.com) 注册并创建应用，签约「电脑网站支付」。
 2. 拿到 AppID，生成应用私钥/公钥对，上传公钥；把私钥、支付宝公钥填入 `.env.local`。

@@ -92,7 +92,7 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:20px}
     <input id="proCode" placeholder="输入购买后获得的激活码">
     <button class="primary" id="activateBtn" style="background:var(--accent2);color:#111">激活 Pro</button>
     <p id="proMsg" class="hint" role="status" aria-live="polite"></p>
-    <p class="hint">流程：选支付方式 → 付款（支付宝跳官方页 / 微信扫码）→ 服务器验签确认到账后自动发码。商户号未配置时会明确提示，不会假装收款。演示激活码 <b>PRO-DEMO-2026</b> 仍保留，仅用于离线试用。</p>
+    <p class="hint">流程：选支付方式 → 付款（支付宝跳官方页 / 微信扫码）→ 服务器验签确认到账后自动发码。商户号未批下来时，会显示个人收款码并人工确认（核对到账才发码）。演示激活码 <b>PRO-DEMO-2026</b> 仍保留，仅用于离线试用。</p>
   </div>
 </section>
 
@@ -161,7 +161,8 @@ $('buyBtn').onclick=async()=>{
   const data=await r.json().catch(()=>({}));
   if(r.status===501){proMsg('⚠️ 支付尚未配置：'+(data.message||'服务器缺少商户配置'));return;}
   if(!r.ok){proMsg('⚠️ 创建订单失败：'+(data.message||r.status));return;}
-  if(method==='alipay'){const d=document.createElement('div'); d.innerHTML=data.html; document.body.appendChild(d); pollOrder(data.out_trade_no,'支付宝');}
+  if(data.method==='manual'){const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="${escapeHtml(data.qr_url)}" alt="收款码" style="max-width:220px"><p>人工确认模式：用${data.channel==='alipay'?'支付宝':'微信'}扫码付 ¥29</p><button class="primary" id="manualPaidBtn" style="background:var(--accent2);color:#111">我已付款，等待人工确认</button><p class="hint">卖家核对到账后会发码，这里每 3 秒自动检查。</p>`; $('manualPaidBtn').onclick=async()=>{try{const r=await fetch('/api/order-confirm-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({out_trade_no:data.out_trade_no})}); const d=await r.json().catch(()=>({})); proMsg(r.ok?'✅ 已提交人工确认，等待卖家核对到账…':'⚠️ 提交失败：'+(d.message||r.status));}catch(e){proMsg('⚠️ 提交失败：无法连接服务器。');}}; pollOrder(data.out_trade_no, data.channel==='alipay'?'支付宝':'微信支付');}
+  else if(method==='alipay'){const d=document.createElement('div'); d.innerHTML=data.html; document.body.appendChild(d); pollOrder(data.out_trade_no,'支付宝');}
   else{const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.code_url)}" alt="微信支付二维码" style="max-width:220px"><p>用微信扫码支付 ¥29</p><p class="hint">收款链接（扫码失败时复制给微信扫一扫）：<br>${escapeHtml(data.code_url)}</p>`; pollOrder(data.out_trade_no,'微信支付');}
  }catch(e){proMsg('⚠️ 无法连接支付接口（/api/create-order）。请确认已部署带后端的版本，而非仅打开静态 HTML。');}
  finally{$('buyBtn').textContent='💳 购买 Pro ¥29'; $('buyBtn').disabled=false;}
