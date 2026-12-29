@@ -14,6 +14,11 @@
 
 > 诚实说明：本次检索工具多次返回无关结果，以上只采用了直接打开核实的页面；未核实的“市场规模/用户数据”没有写进结论。
 
+## 公开地址
+- 前端（GitHub Pages，Actions 自动部署）：https://muruaaki.github.io/mistake-box/
+- 源码：https://github.com/Muruaaki/mistake-box
+- 说明：Pages 只是静态前端，演示与免费功能可用；真实支付需要带后端的服务器（见 `DEPLOY.md`），在 Pages 上点购买会明确提示 501。
+
 ## 第一件成果：`mistake-box.html`
 
 单文件、离线可用、数据只存浏览器 `localStorage`。
