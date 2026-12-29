@@ -65,13 +65,12 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:20px}
 <div id="reviewArea"></div>
 <div class="row">
 <button class="ghost" id="exportBtn">导出 JSON</button>
-<button class="ghost" id="sampleBtn">加入示例</button>
 <button class="ghost" id="clearBtn">清空全部</button>
 </div>
 <input type="file" id="importFile" accept="application/json" class="hidden">
 <button class="ghost" style="width:100%;margin-top:8px" id="importBtn">导入 JSON</button>
 <h3 style="margin:22px 0 6px">全部错题</h3>
-<div id="list"><p class="empty">还没有错题。左边录入第一道，或者点「加入示例」试一次复习流程。</p></div>
+<div id="list"><p class="empty">还没有错题。左边录入第一道，复习流程会从这里开始。</p></div>
 </div>
 </section>
 
@@ -92,7 +91,7 @@ footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:20px}
     <input id="proCode" placeholder="输入购买后获得的激活码">
     <button class="primary" id="activateBtn" style="background:var(--accent2);color:#111">激活 Pro</button>
     <p id="proMsg" class="hint" role="status" aria-live="polite"></p>
-    <p class="hint">流程：选支付方式 → 付款（支付宝跳官方页 / 微信扫码）→ 服务器验签确认到账后自动发码。商户号未批下来时，会显示个人收款码并人工确认（核对到账才发码）。演示激活码 <b>PRO-DEMO-2026</b> 仍保留，仅用于离线试用。</p>
+    <p class="hint">流程：选支付方式 → 扫码付 ¥29 → 联系卖家核对到账后获得激活码，填到上面即可激活。</p>
   </div>
 </section>
 
@@ -132,7 +131,6 @@ function renderPro(){
 function grade(id,ok){const x=items.find(i=>i.id===id); if(!x)return; x.reviews++; const d=new Date(); d.setDate(d.getDate()+(ok?intervals[Math.min(4,(x.box))]:intervals[0])); x.due=d.toISOString().slice(0,10); if(!ok)x.box=1; else x.box=Math.min(5,x.box+1); save(); render();}
 const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('addForm').addEventListener('submit',e=>{e.preventDefault(); items.unshift({id:Date.now(),q:$('q').value.trim(),a:$('a').value.trim(),subject:$('subject').value,cause:$('cause').value,box:1,due:today(),reviews:0}); save(); $('q').value=''; $('a').value=''; render();});
-$('sampleBtn').onclick=()=>{items.unshift({id:Date.now(),q:'二次函数顶点式：把 x²+4x+1 化成顶点式，顶点坐标是多少？',a:'配方：(x+2)²−3，顶点 (−2, −3)。先配方，再读顶点。',subject:'数学',cause:'方法不会',box:1,due:today(),reviews:0}); save(); render();};
 $('clearBtn').onclick=()=>{if(confirm('清空全部错题？此操作不可撤销。')){items=[];save();render();}};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mistake-box.json'; a.click(); URL.revokeObjectURL(a.href);};
 $('importBtn').onclick=()=>$('importFile').click();
@@ -141,14 +139,13 @@ const proMsg=t=>{$('proMsg').textContent=t;};
 function activateWith(code, source){localStorage.setItem('mistakeBoxPro','1'); render(); proMsg(`✅ Pro 已激活（${source}）。下方分析功能已解锁。`);}
 async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 $('activateBtn').onclick=async()=>{const code=$('proCode').value.trim().toUpperCase();
- if(code==='PRO-DEMO-2026') activateWith(code,'演示激活码');
- else if(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) activateWith(code,'购买激活码（后端模式）');
+ if(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) activateWith(code,'购买激活码（后端模式）');
  else if(/^MB-[A-Z0-9]{6}-[A-Z0-9]{6}$/.test(code)){
    try{const r=await fetch('activation-hashes.json'); const d=await r.json(); const h=await sha256Hex(code);
      if(d.codes&&d.codes.includes(h)) activateWith(code,'购买激活码');
      else proMsg('❌ 激活码不在有效名单里，请确认付款后联系卖家核对。');
    }catch{proMsg('⚠️ 无法读取激活码名单，请检查网络后重试。');}
- } else proMsg('❌ 激活码不正确。静态模式激活码形如 MB-XXXXXX-XXXXXX；离线演示可用 PRO-DEMO-2026。');};
+ } else proMsg('❌ 激活码不正确。激活码形如 MB-XXXXXX-XXXXXX，付款后向卖家索取。');};
 let pollTimer=null;
 async function pollOrder(outTradeNo, methodLabel, keepUi=false){
   const box=$('payBox'); box.classList.remove('hidden'); if(!keepUi) box.innerHTML=`<p>正在等待${methodLabel}付款确认…（每 3 秒自动检查）</p>`;
