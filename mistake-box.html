@@ -167,12 +167,12 @@ function showStaticManual(method){
 }
 $('buyBtn').onclick=async()=>{
  $('buyBtn').textContent='正在创建订单…'; $('buyBtn').disabled=true;
+ const method=$('payMethod').value;
  try{
-  const method=$('payMethod').value;
   const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method})});
   const data=await r.json().catch(()=>({}));
-  if(r.status===501){showStaticManual(method);return;}
-  if(!r.ok){proMsg('⚠️ 创建订单失败：'+(data.message||r.status));return;}
+  // 任何非 200（静态站的 405/404、未配置的 501、后端报错）都切静态收款码，不报错吓人。
+  if(!r.ok||!data.out_trade_no){showStaticManual(method);return;}
   if(data.method==='manual'){const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="${escapeHtml(data.qr_url)}" alt="收款码" style="max-width:220px"><p>人工确认模式：用${data.channel==='alipay'?'支付宝':'微信'}扫码付 ¥29</p><button class="primary" id="manualPaidBtn" style="background:var(--accent2);color:#111">我已付款，等待人工确认</button><p class="hint">卖家核对到账后会发码，这里每 3 秒自动检查。</p>`; $('manualPaidBtn').onclick=async()=>{try{const r=await fetch('/api/order-confirm-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({out_trade_no:data.out_trade_no})}); const d=await r.json().catch(()=>({})); proMsg(r.ok?'✅ 已提交人工确认，等待卖家核对到账…':'⚠️ 提交失败：'+(d.message||r.status));}catch(e){proMsg('⚠️ 提交失败：无法连接服务器。');}}; pollOrder(data.out_trade_no, data.channel==='alipay'?'支付宝':'微信支付', true);}
   else if(method==='alipay'){const d=document.createElement('div'); d.innerHTML=data.html; document.body.appendChild(d); pollOrder(data.out_trade_no,'支付宝');}
   else{const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.code_url)}" alt="微信支付二维码" style="max-width:220px"><p>用微信扫码支付 ¥29</p><p class="hint">收款链接（扫码失败时复制给微信扫一扫）：<br>${escapeHtml(data.code_url)}</p>`; pollOrder(data.out_trade_no,'微信支付');}
