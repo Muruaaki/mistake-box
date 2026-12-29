@@ -1,0 +1,29 @@
+# 手动触发：把后端部署到用户自备的 Linux 服务器（需要先在仓库 Secrets 里配好）。
+# 需要的 Secrets：DEPLOY_HOST、DEPLOY_USER、DEPLOY_SSH_KEY（私钥）、DEPLOY_PATH（如 /home/ubuntu/mistake-box）
+# 服务器上需预装 Node 20+ 与 PM2，并把 .env.local 放在 DEPLOY_PATH 下（部署不覆盖它）。
+name: deploy-backend
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy files (不覆盖服务器上的 .env.local)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "server.js,payments.js,package.json,mistake-box.html,work-sprint.html,index.html"
+          target: ${{ secrets.DEPLOY_PATH }}
+      - name: Restart with PM2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd ${{ secrets.DEPLOY_PATH }}
+            if pm2 describe mistake-box >/dev/null 2>&1; then pm2 restart mistake-box; else pm2 start server.js --name mistake-box; fi
+            pm2 save

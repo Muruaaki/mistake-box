@@ -13,7 +13,13 @@ npm run dev
 ```
 发布包：`mistake-box-release.zip`（含前后端、Dockerfile 与本说明，不含 `.env.local` 与订单数据）。
 
-## 2. 部署到境内服务器（推荐：阿里云 ECS）
+## 2. 部署后端（二选一）
+
+**A. 不想管服务器：Render 一键**（render.com → New → Blueprint → 选本仓库，`render.yaml` 已就绪）。部署后在 Environment 填收款码/商户配置与 `SITE_URL`。大陆访问速度看网络情况，回调需公网可达。
+
+**B. 自备服务器：GitHub Actions 一键**（`.github/workflows/deploy.yml`）。在仓库 Settings → Secrets 配 `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_SSH_KEY`、`DEPLOY_PATH`，服务器预装 Node 20+ 与 PM2、把 `.env.local` 放好，然后手动触发该工作流即可（不覆盖 `.env.local`）。
+
+## 3. 部署到境内服务器（推荐：阿里云 ECS）
 1. 买一台 ECS（最低配即可），装 Node 20+（或用 Docker：`docker build -t mistake-box . && docker run -p 3000:3000 --env-file .env.local mistake-box`）。
 2. 把项目传上去，先自检配置：`npm run check-config`（不打印密钥，只报缺失/格式问题），通过后启动：
    - Docker 一键：`docker compose up -d --build`（订单数据持久化在 `./data`）

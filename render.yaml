@@ -1,0 +1,12 @@
+# Render 一键部署（免费 Web Service）：在 render.com 选 New + → Blueprint → 选本仓库。
+# 部署后在 Render 面板的 Environment 里填 MANUAL_ALIPAY_QR / MANUAL_WECHAT_QR / ADMIN_TOKEN
+# （收款码图片可先传到任意图床，填图片 URL），或填支付宝/微信商户配置。
+services:
+  - type: web
+    name: mistake-box
+    runtime: node
+    buildCommand: ""
+    startCommand: node server.js
+    envVars:
+      - key: SITE_URL
+        sync: false
