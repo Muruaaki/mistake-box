@@ -139,10 +139,16 @@ $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const data=JSON.parse(r.result); if(Array.isArray(data)){items=data; save(); render(); alert('导入成功，共 '+data.length+' 道。');}else alert('文件格式不对：需要 JSON 数组。');}catch{alert('解析失败，请选择导出的 JSON 文件。')}}; r.readAsText(f);});
 const proMsg=t=>{$('proMsg').textContent=t;};
 function activateWith(code, source){localStorage.setItem('mistakeBoxPro','1'); render(); proMsg(`✅ Pro 已激活（${source}）。下方分析功能已解锁。`);}
-$('activateBtn').onclick=()=>{const code=$('proCode').value.trim().toUpperCase();
+async function sha256Hex(s){const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+$('activateBtn').onclick=async()=>{const code=$('proCode').value.trim().toUpperCase();
  if(code==='PRO-DEMO-2026') activateWith(code,'演示激活码');
- else if(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) activateWith(code,'购买激活码');
- else proMsg('❌ 激活码不正确。已付款的激活码形如 MB-XXXX-XXXX；离线演示可用 PRO-DEMO-2026。');};
+ else if(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) activateWith(code,'购买激活码（后端模式）');
+ else if(/^MB-[A-Z0-9]{6}-[A-Z0-9]{6}$/.test(code)){
+   try{const r=await fetch('activation-hashes.json'); const d=await r.json(); const h=await sha256Hex(code);
+     if(d.codes&&d.codes.includes(h)) activateWith(code,'购买激活码');
+     else proMsg('❌ 激活码不在有效名单里，请确认付款后联系卖家核对。');
+   }catch{proMsg('⚠️ 无法读取激活码名单，请检查网络后重试。');}
+ } else proMsg('❌ 激活码不正确。静态模式激活码形如 MB-XXXXXX-XXXXXX；离线演示可用 PRO-DEMO-2026。');};
 let pollTimer=null;
 async function pollOrder(outTradeNo, methodLabel, keepUi=false){
   const box=$('payBox'); box.classList.remove('hidden'); if(!keepUi) box.innerHTML=`<p>正在等待${methodLabel}付款确认…（每 3 秒自动检查）</p>`;
@@ -153,18 +159,24 @@ async function pollOrder(outTradeNo, methodLabel, keepUi=false){
     }catch{}
   },3000);
 }
+// 无后端（GitHub Pages 纯静态）时：直接显示个人收款码，付款后由卖家手动发激活码。
+function showStaticManual(method){
+  const box=$('payBox'); box.classList.remove('hidden');
+  box.innerHTML=`<img src="qr/${method}.png" alt="收款码" style="max-width:220px"><p>用${method==='alipay'?'支付宝':'微信'}扫码付 ¥29（静态人工模式，无自动发码）</p><p class="hint">付款后请在支付备注里写你的联系方式，并联系卖家核对到账；卖家会把激活码发给你，填到下方即可激活。</p>`;
+  proMsg('ℹ️ 当前为静态人工收款：扫码付款后联系卖家索取激活码。');
+}
 $('buyBtn').onclick=async()=>{
  $('buyBtn').textContent='正在创建订单…'; $('buyBtn').disabled=true;
  try{
   const method=$('payMethod').value;
   const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method})});
   const data=await r.json().catch(()=>({}));
-  if(r.status===501){proMsg('⚠️ 支付尚未配置：'+(data.message||'服务器缺少商户配置'));return;}
+  if(r.status===501){showStaticManual(method);return;}
   if(!r.ok){proMsg('⚠️ 创建订单失败：'+(data.message||r.status));return;}
   if(data.method==='manual'){const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="${escapeHtml(data.qr_url)}" alt="收款码" style="max-width:220px"><p>人工确认模式：用${data.channel==='alipay'?'支付宝':'微信'}扫码付 ¥29</p><button class="primary" id="manualPaidBtn" style="background:var(--accent2);color:#111">我已付款，等待人工确认</button><p class="hint">卖家核对到账后会发码，这里每 3 秒自动检查。</p>`; $('manualPaidBtn').onclick=async()=>{try{const r=await fetch('/api/order-confirm-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({out_trade_no:data.out_trade_no})}); const d=await r.json().catch(()=>({})); proMsg(r.ok?'✅ 已提交人工确认，等待卖家核对到账…':'⚠️ 提交失败：'+(d.message||r.status));}catch(e){proMsg('⚠️ 提交失败：无法连接服务器。');}}; pollOrder(data.out_trade_no, data.channel==='alipay'?'支付宝':'微信支付', true);}
   else if(method==='alipay'){const d=document.createElement('div'); d.innerHTML=data.html; document.body.appendChild(d); pollOrder(data.out_trade_no,'支付宝');}
   else{const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.code_url)}" alt="微信支付二维码" style="max-width:220px"><p>用微信扫码支付 ¥29</p><p class="hint">收款链接（扫码失败时复制给微信扫一扫）：<br>${escapeHtml(data.code_url)}</p>`; pollOrder(data.out_trade_no,'微信支付');}
- }catch(e){proMsg('⚠️ 无法连接支付接口（/api/create-order）。请确认已部署带后端的版本，而非仅打开静态 HTML。');}
+ }catch(e){showStaticManual(method);}
  finally{$('buyBtn').textContent='💳 购买 Pro ¥29'; $('buyBtn').disabled=false;}
 };
 // 支付宝付款后返回 ?out_trade_no=... 时继续查单发码

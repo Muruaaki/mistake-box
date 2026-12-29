@@ -3,5 +3,7 @@
 node_modules/
 data/
 mistake-box-release.zip
-qr/
-qr-source/ # 个人收款码属敏感信息，不进仓库
+# 收款码原图不进仓库（部署用 qr/ 下的已强制纳入版本）
+qr-source/
+# 激活码明文，绝不进仓库
+codes-local.txt
