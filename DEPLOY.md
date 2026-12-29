@@ -1,0 +1,35 @@
+# 部署与开通真实收款（大陆）
+
+支付已改成 **支付宝 + 微信支付**，后端是零依赖 `server.js`。真实收款必须满足：**公网 HTTPS 域名 + 已开通的支付宝/微信商户号**。没有商户号时购买按钮会明确报 501，不会假装收款。
+
+## 1. 本地先跑
+```powershell
+Copy-Item .env.example .env.local   # 填商户配置；沙箱/测试用支付宝沙箱应用与微信沙箱商户
+npm test        # 支付签名/验签/解密往返测试（本地密钥，不连网关）
+npm run smoke   # 起 3100 端口，确认页面 200、未配置时两通道 501
+npm run e2e     # 模拟支付宝/微信回调全链路：下单→验签→PAID→发码；篡改回调被拒
+npm run dev
+# 打开 http://localhost:3000/mistake-box.html
+```
+发布包：`mistake-box-release.zip`（含前后端、Dockerfile 与本说明，不含 `.env.local` 与订单数据）。
+
+## 2. 部署到境内服务器（推荐：阿里云 ECS）
+1. 买一台 ECS（最低配即可），装 Node 20+（或用 Docker：`docker build -t mistake-box . && docker run -p 3000:3000 --env-file .env.local mistake-box`）。
+2. 把项目传上去：`npm run dev`（生产可用 `pm2 start server.js --name mistake-box` 常驻）。
+3. 买域名并备案（大陆服务器 + HTTPS 必须备案），用 Nginx/Caddy 反向代理到 3000，开启 HTTPS（Caddy 可自动申请证书）。
+4. 在 `.env.local` 里把 `SITE_URL` 改成 `https://你的域名`，重启服务。
+
+## 3. 开通支付宝
+1. [支付宝开放平台](https://open.alipay.com) 注册并创建应用，签约「电脑网站支付」。
+2. 拿到 AppID，生成应用私钥/公钥对，上传公钥；把私钥、支付宝公钥填入 `.env.local`。
+3. 支付网关正式环境 `https://openapi.alipay.com/gateway.do`，回调地址自动为 `https://你的域名/api/notify/alipay`。
+
+## 4. 开通微信支付
+1. [微信商户平台](https://pay.weixin.qq.com) 申请商户号，绑定已认证的公众号/小程序 AppID，签约「Native 支付」。
+2. 下载商户证书（apiclient_key.pem / 序列号），设置 32 位 APIv3 密钥，下载平台证书。
+3. 填入 `.env.local`（私钥/证书建议用 `*_PATH` 指向文件），回调地址自动为 `https://你的域名/api/notify/wechat`。
+
+## 5. 验证
+- 付款后服务器收到回调并验签通过 → 前端 3 秒内轮询 `/api/order-status`，自动发码并激活。
+- 验签不过一律不发码；订单存 `data/orders.json`（生产可换数据库，接口不变）。
+- 演示激活码 `PRO-DEMO-2026` 仅供离线试用。

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题盒 · 间隔复习第一版</title>
+<style>
+:root{--bg:#0f1115;--card:#181c24;--card2:#1f2531;--text:#f2f4f8;--muted:#9aa5b8;--accent:#ff5c39;--accent2:#ffb020;--green:#2fbf71;--red:#e5484d;--line:#2a3242;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI","Microsoft YaHei",sans-serif;background:radial-gradient(800px 420px at 90% -10%,#3a1d12 0%,transparent 55%),var(--bg);color:var(--text)}
+.wrap{max-width:1020px;margin:auto;padding:28px 20px 56px}h1{font-size:clamp(34px,5vw,54px);margin:8px 0;line-height:1.1}h1 em{font-style:normal;color:var(--accent)}
+.kicker{letter-spacing:.16em;color:var(--accent2);font-size:12px;font-weight:800}.lead{color:var(--muted);line-height:1.7;max-width:700px}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:16px}@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#0d0f13;color:var(--text);font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:800}.primary{background:var(--accent);color:#fff;width:100%;margin-top:14px}.good{background:var(--green);color:#fff}.bad{background:var(--red);color:#fff}.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}.stat span{color:var(--muted);font-size:12px}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:9px 0}
+.item .meta{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.6}
+.box{display:inline-block;padding:2px 8px;border-radius:99px;background:#2a2018;color:var(--accent2);font-size:12px;margin-right:6px}
+.hidden{display:none}.empty{color:var(--muted);line-height:1.7}
+.review{background:#11141a;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.review h3{margin:0 0 8px}.review p{color:var(--muted);line-height:1.7}
+small.hint{color:var(--muted);line-height:1.6}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:700px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}.plan.pro{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset}
+.plan h3{margin:0}.price{font-size:34px;font-weight:900;margin:8px 0}.price small{font-size:13px;color:var(--muted);font-weight:400}
+.plan ul{color:var(--muted);line-height:1.9;padding-left:18px;margin:10px 0}.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--accent2);color:#111;font-size:12px;font-weight:800}
+.bar-row{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;margin:8px 0}.bar-track{height:12px;background:#0d0f13;border:1px solid var(--line);border-radius:99px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+footer{color:var(--muted);font-size:14px;line-height:1.7;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<div class="kicker">First Work · Leitner Box · Local Only</div>
+<h1>错题盒<br><em>做错一次，复习到记住。</em></h1>
+<p class="lead">只押一个方向：学生的错题复盘。按间隔复习原理：答对进入更久的复习周期，答错回到第一格。不注册、不联网，数据保存在本机浏览器里。</p>
+</header>
+
+<section class="grid">
+<form class="card" id="addForm">
+<label>错在哪里（必填）</label>
+<input id="q" placeholder="例：二次函数顶点式，b²−4ac 算错符号" required>
+<label>正确答案 / 关键思路</label>
+<textarea id="a" rows="3" placeholder="写下下次怎么做，而不是只抄答案"></textarea>
+<label>科目</label>
+<select id="subject"><option>数学</option><option>英语</option><option>语文</option><option>物理</option><option>化学</option><option>其他</option></select>
+<label>错因</label>
+<select id="cause"><option>概念不清</option><option>粗心/计算</option><option>审题偏差</option><option>方法不会</option><option>记忆遗忘</option></select>
+<button class="primary" type="submit">放进错题盒 →</button>
+<p class="hint">第一版故意很小：录入 → 复习 → 评级。先用起来，再加功能。</p>
+</form>
+
+<div class="card">
+<h2 style="margin:0">复习台</h2>
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>错题总数</span></div>
+<div class="stat"><b id="sDue">0</b><span>今天到期</span></div>
+<div class="stat"><b id="sGraded">0</b><span>已复习</span></div>
+<div class="stat"><b id="sMastered">0</b><span>进入 5 格（已巩固）</span></div>
+</div>
+<div id="reviewArea"></div>
+<div class="row">
+<button class="ghost" id="exportBtn">导出 JSON</button>
+<button class="ghost" id="sampleBtn">加入示例</button>
+<button class="ghost" id="clearBtn">清空全部</button>
+</div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+<button class="ghost" style="width:100%;margin-top:8px" id="importBtn">导入 JSON</button>
+<h3 style="margin:22px 0 6px">全部错题</h3>
+<div id="list"><p class="empty">还没有错题。左边录入第一道，或者点「加入示例」试一次复习流程。</p></div>
+</div>
+</section>
+
+<section class="plans" aria-label="定价">
+  <div class="plan">
+    <h3>免费版</h3><div class="price">¥0 <small>永久</small></div>
+    <ul><li>无限录入错题</li><li>5 格间隔复习 + 评级</li><li>导出 / 导入 JSON，数据全在你手里</li></ul>
+    <p class="hint">核心学习流程不收费——先让人用起来。</p>
+  </div>
+  <div class="plan pro">
+    <h3>Pro 版 <span class="badge" id="proBadge">未激活</span></h3><div class="price">¥29 <small>一次性买断，不订阅</small></div>
+    <ul><li>错因 / 科目分析：先改最常错的那一类</li><li>一键打印复习清单（给家长或老师看）</li><li>以后新功能优先可用</li></ul>
+    <label>支付方式</label>
+    <select id="payMethod"><option value="alipay">支付宝（扫码 / 手机支付）</option><option value="wechat">微信支付（扫码）</option></select>
+    <button class="primary" id="buyBtn" style="background:var(--accent2);color:#111">💳 购买 Pro ¥29</button>
+    <div id="payBox" class="hidden" style="margin-top:14px;text-align:center"></div>
+    <label>激活码</label>
+    <input id="proCode" placeholder="输入购买后获得的激活码">
+    <button class="primary" id="activateBtn" style="background:var(--accent2);color:#111">激活 Pro</button>
+    <p class="hint">流程：选支付方式 → 付款（支付宝跳官方页 / 微信扫码）→ 服务器验签确认到账后自动发码。商户号未配置时会明确提示，不会假装收款。演示激活码 <b>PRO-DEMO-2026</b> 仍保留，仅用于离线试用。</p>
+  </div>
+</section>
+
+<div class="card" id="analysisCard" style="margin-top:16px"></div>
+
+<footer>原理：间隔复习 + 主动回忆。答对不是“会了”，而是“下次还能想起来”。本页基于 Leitner 盒思路的第一版，欢迎反馈：哪里最难用？</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='mistakeBoxV1'; const today=()=>new Date().toISOString().slice(0,10);
+const intervals=[1,2,4,8,16]; // days per box 1..5
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(items));
+const dueCount=()=>items.filter(x=>x.due<=today()).length;
+function render(){
+ $('sTotal').textContent=items.length; $('sDue').textContent=dueCount();
+ $('sGraded').textContent=items.reduce((n,x)=>n+x.reviews,0);
+ $('sMastered').textContent=items.filter(x=>x.box>=5).length;
+ const due=items.filter(x=>x.due<=today()).sort((a,b)=>a.box-b.box||a.due.localeCompare(b.due));
+ const r=$('reviewArea');
+ if(!due.length){r.innerHTML='<p class="empty">今天没有到期错题。错题会在到期日自动回到这里——先录入第一道试试。</p>'}
+ else{const x=due[0]; r.innerHTML=`<div class="review"><span class="box">第 ${x.box} 格 · ${x.subject} · ${x.cause}</span><h3>先自己回忆，再看答案：</h3><p>${escapeHtml(x.q)}</p><button class="primary" id="showAns" style="margin-top:6px">显示答案 / 思路</button><div id="ansArea" class="hidden"><p><b>答案：</b>${escapeHtml(x.a||'（未填写）')}</p><div class="row"><button class="bad" id="gradeBad">还是不会 → 回到第 1 格</button><button class="good" id="gradeGood">记得了 → 进入第 ${Math.min(5,x.box+1)} 格</button></div></div><p class="hint" style="margin-top:10px">还有 ${due.length-1} 道到期错题在排队。</p></div>`;
+  $('showAns').onclick=()=>{$('ansArea').classList.remove('hidden')};
+  $('gradeBad').onclick=()=>grade(x.id,false); $('gradeGood').onclick=()=>grade(x.id,true);}
+ $('list').innerHTML=items.length?items.map(x=>`<div class="item"><span class="box">第 ${x.box} 格</span><b>${escapeHtml(x.q)}</b><div class="meta">${x.subject} · ${x.cause} · 到期 ${x.due} · 已复习 ${x.reviews} 次</div><div class="meta">${escapeHtml(x.a||'')}</div></div>`).join(''):'<p class="empty">还没有错题。</p>';
+ renderPro();
+}
+const isPro=()=>localStorage.getItem('mistakeBoxPro')==='1';
+function bars(key,title){const counts={}; items.forEach(x=>counts[x[key]]=(counts[x[key]]||0)+1);
+ const max=Math.max(1,...Object.values(counts));
+ return `<h4 style="margin:16px 0 6px">${title}</h4>`+(Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar-row"><span>${escapeHtml(k)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(v/max*100)}%"></div></div><b>${v}</b></div>`).join('')||'<p class="empty">还没有数据。</p>');}
+function renderPro(){
+ $('proBadge').textContent=isPro()?'✓ Pro 已激活':'未激活';
+ if(!isPro()){$('analysisCard').innerHTML='<h3 style="margin:0 0 8px">🔒 Pro：错因 / 科目分析</h3><p class="empty" style="margin:0">免费版能复习，但看不见“你到底总错在哪”。激活 Pro 后，这里会显示按错因和科目的分布——先改最常错的一类，比多做十道题更有效。</p><button class="primary" style="background:var(--accent2);color:#111" onclick="document.getElementById(\'proCode\').focus();document.getElementById(\'proCode\').scrollIntoView({behavior:\'smooth\',block:\'center\'})">去激活 Pro（¥29 买断）</button>';return;}
+ $('analysisCard').innerHTML='<h3 style="margin:0">Pro：错因 / 科目分析 <span class="badge">Pro</span></h3>'+bars('cause','按错因')+bars('subject','按科目')+'<div class="row" style="margin-top:14px"><button class="primary" style="margin-top:0;background:var(--accent2);color:#111" onclick="window.print()">🖨 打印复习清单（Pro）</button></div>';
+}
+function grade(id,ok){const x=items.find(i=>i.id===id); if(!x)return; x.reviews++; const d=new Date(); d.setDate(d.getDate()+(ok?intervals[Math.min(4,(x.box))]:intervals[0])); x.due=d.toISOString().slice(0,10); if(!ok)x.box=1; else x.box=Math.min(5,x.box+1); save(); render();}
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('addForm').addEventListener('submit',e=>{e.preventDefault(); items.unshift({id:Date.now(),q:$('q').value.trim(),a:$('a').value.trim(),subject:$('subject').value,cause:$('cause').value,box:1,due:today(),reviews:0}); save(); $('q').value=''; $('a').value=''; render();});
+$('sampleBtn').onclick=()=>{items.unshift({id:Date.now(),q:'二次函数顶点式：把 x²+4x+1 化成顶点式，顶点坐标是多少？',a:'配方：(x+2)²−3，顶点 (−2, −3)。先配方，再读顶点。',subject:'数学',cause:'方法不会',box:1,due:today(),reviews:0}); save(); render();};
+$('clearBtn').onclick=()=>{if(confirm('清空全部错题？此操作不可撤销。')){items=[];save();render();}};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mistake-box.json'; a.click(); URL.revokeObjectURL(a.href);};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const data=JSON.parse(r.result); if(Array.isArray(data)){items=data; save(); render(); alert('导入成功，共 '+data.length+' 道。');}else alert('文件格式不对：需要 JSON 数组。');}catch{alert('解析失败，请选择导出的 JSON 文件。')}}; r.readAsText(f);});
+function activateWith(code, source){localStorage.setItem('mistakeBoxPro','1'); render(); alert(`Pro 已激活（${source}）。分析功能已解锁。`);}
+$('activateBtn').onclick=()=>{const code=$('proCode').value.trim().toUpperCase();
+ if(code==='PRO-DEMO-2026') activateWith(code,'演示激活码');
+ else if(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) activateWith(code,'购买激活码');
+ else alert('激活码不正确。已付款的激活码形如 MB-XXXX-XXXX；离线演示可用 PRO-DEMO-2026。');};
+let pollTimer=null;
+async function pollOrder(outTradeNo, methodLabel){
+  const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<p>正在等待${methodLabel}付款确认…（每 3 秒自动检查）</p>`;
+  clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{
+    try{const r=await fetch('/api/order-status?out_trade_no='+encodeURIComponent(outTradeNo)); const data=await r.json().catch(()=>({}));
+      if(r.ok&&data.status==='PAID'&&data.license_code){clearInterval(pollTimer); $('proCode').value=data.license_code; activateWith(data.license_code, methodLabel+' 已付款');}
+    }catch{}
+  },3000);
+}
+$('buyBtn').onclick=async()=>{
+ $('buyBtn').textContent='正在创建订单…'; $('buyBtn').disabled=true;
+ try{
+  const method=$('payMethod').value;
+  const r=await fetch('/api/create-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({method})});
+  const data=await r.json().catch(()=>({}));
+  if(r.status===501){alert('支付尚未配置：'+(data.message||'服务器缺少商户配置'));return;}
+  if(!r.ok){alert('创建订单失败：'+(data.message||r.status));return;}
+  if(method==='alipay'){const d=document.createElement('div'); d.innerHTML=data.html; document.body.appendChild(d); pollOrder(data.out_trade_no,'支付宝');}
+  else{const box=$('payBox'); box.classList.remove('hidden'); box.innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(data.code_url)}" alt="微信支付二维码" style="max-width:220px"><p>用微信扫码支付 ¥29</p><p class="hint">收款链接（扫码失败时复制给微信扫一扫）：<br>${escapeHtml(data.code_url)}</p>`; pollOrder(data.out_trade_no,'微信支付');}
+ }catch(e){alert('无法连接支付接口（/api/create-order）。请确认已部署带后端的版本，而非仅打开静态 HTML。');}
+ finally{$('buyBtn').textContent='💳 购买 Pro ¥29'; $('buyBtn').disabled=false;}
+};
+// 支付宝付款后返回 ?out_trade_no=... 时继续查单发码
+(async()=>{const p=new URLSearchParams(location.search);
+ if(p.get('out_trade_no')){pollOrder(p.get('out_trade_no'),'支付宝'); history.replaceState({},'',location.pathname);}})();
+render();
+</script>
+</body>
+</html>
